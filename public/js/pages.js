@@ -84,8 +84,9 @@ function headerTools(c) {
   }
   // ⌘K command menu
   if (U.commandMenu) {
-    // no visible button: the menu opens with Ctrl+K / ⌘K (kbtn is an off-page anchor for the popover logic)
-    const kbtn = el("button", { type: "button", hidden: true, "aria-hidden": "true", tabindex: "-1" });
+    const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    const kbtn = el("button", { type: "button", class: "cmdk", "aria-label": "Open command menu", title: `Command menu (${isMac ? "⌘" : "Ctrl"}+K)`, "aria-haspopup": "dialog", "aria-expanded": "false" }, isMac ? "⌘K" : "Ctrl K");
+    $(".tabs").append(kbtn);
     const items = [
       ...[["Profile", "/", c.nav.profile], ["Website", "/website", c.nav.website], ["Get in touch", "/contact", c.nav.contact]].map(([, href, label]) => ({ group: "Pages", label, hint: href, run: () => (location.href = href) })),
       ...c.works.items.filter((w) => w.url).map((w) => ({ group: "Projects", label: w.title, hint: w.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), run: () => window.open(w.url, "_blank", "noopener") })),
