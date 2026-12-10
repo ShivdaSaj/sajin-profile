@@ -42,6 +42,22 @@ function listEditor(arr, make, render, label) {
   draw(); return box;
 }
 
+// Website pass photo: built-in picture, an upload (resized to 900x900 max), or none.
+function passPhoto(w) {
+  const box = h("div", { class: "thumb-edit" });
+  const draw = () => mount(box, w.image ? h("img", { src: w.image, alt: "", class: "thumb-prev", style: "aspect-ratio:1;width:120px" }) : h("div", { class: "thumb-prev empty", style: "aspect-ratio:1;width:120px" }, "No photo"),
+    h("div", { class: "actions" }, h("label", { class: "btn sm" }, "Upload…", h("input", { type: "file", accept: "image/png,image/jpeg,image/webp", hidden: true, onchange: async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try { const img = new Image(), u = URL.createObjectURL(f); img.src = u; await img.decode(); URL.revokeObjectURL(u);
+          const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          const r = await api("/api/admin/media", { method: "POST", body: JSON.stringify({ data: cv.toDataURL("image/jpeg", 0.86) }) }); w.image = r.url; markDirty(); draw(); toast("Photo uploaded. Save to publish it.");
+        } catch (x) { toast(`Upload failed: ${x.message}`, true); } } })),
+      w.image !== "/img/pass/hacker.jpg" ? h("button", { type: "button", class: "btn sm", onclick: () => { w.image = "/img/pass/hacker.jpg"; markDirty(); draw(); } }, "Use the built-in photo") : null,
+      w.image ? h("button", { type: "button", class: "btn sm", onclick: () => { w.image = ""; markDirty(); draw(); } }, "No photo (globe icon)") : null));
+  draw(); return box;
+}
+
 // Thumbnail: resized and re-encoded to an 800x500 JPEG in the browser, then uploaded.
 function thumbEditor(w) {
   const box = h("div", { class: "thumb-edit" });
@@ -101,6 +117,9 @@ function draw() {
         grid(field("Word on the pass", text(c.websiteTab, "word", { max: 60 })), field("Link", text(c.websiteTab, "url", { type: "url", max: 500, placeholder: "https://…" })),
           field("Label (top left)", text(c.websiteTab, "passLabel", { max: 30 })), field("Year (top right)", text(c.websiteTab, "year", { max: 12 })),
           field("Line under the word", text(c.websiteTab, "subtitle", { max: 80 }), null, true),
+          field("Pass style", select(c.websiteTab, "render", [["3d", "3D badge (WebGL, drag and spin)"], ["flat", "Flat card"]])),
+          field("Text printed on the lanyard", text(c.websiteTab, "strapText", { max: 40 })),
+          field("Photo on the pass", passPhoto(c.websiteTab), "A square-ish picture works best. The built-in one is the hacker image from sajinshivdas.com.", true),
           field("Bottom left", text(c.websiteTab, "footLeft", { max: 30 })), field("Bottom right", text(c.websiteTab, "footRight", { max: 40 })), field("Hint under the pass", text(c.websiteTab, "hint", { max: 60 }))),
         h("div", { class: "actions" }, h("a", { class: "btn sm", href: "/website", target: "_blank", rel: "noopener" }, "Open the Website tab ↗"))),
       panel("Tab page options", "Extras in the header of the Website and Get in touch pages.",

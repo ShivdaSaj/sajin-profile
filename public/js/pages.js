@@ -127,11 +127,27 @@ function flash(msg) { let t = $(".toast"); if (!t) { t = el("div", { class: "toa
 function navLabels(c) { const [p, w, k] = $$(".tabs a"); if (p) p.textContent = c.nav.profile; if (w) w.textContent = c.nav.website; if (k) k.textContent = c.nav.contact; }
 
 // ---------- Website: the hanging pass ----------
-function websitePage(c) {
+async function websitePage(c) {
   const W = c.websiteTab, pass = $("#pass");
   pass.href = W.url; pass.setAttribute("aria-label", `${W.word}: open ${W.url} in a new tab`);
   setText("passLabel", W.passLabel); setText("passYear", W.year); setText("passWord", W.word); setText("passSub", W.subtitle);
   setText("passFootL", W.footLeft); setText("passFootR", W.footRight); setText("passHint", W.hint);
+  if (W.image) { const tile = $(".pass-tile"); tile.classList.add("photo"); tile.replaceChildren(Object.assign(document.createElement("img"), { src: W.image, alt: "", draggable: false })); }
+
+  // the 3D badge (WebGL); the flat pass below stays as the fallback
+  if (W.render === "3d") {
+    try {
+      const { createBadge3D } = await import("./badge3d.js");
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#7fd6c2";
+      const b3 = await createBadge3D($("#stage"), W, { reduced, accent, kind: document.documentElement.dataset.kind });
+      if (b3) {
+        $("#stage").classList.add("is-3d");
+        const a = Object.assign(document.createElement("a"), { className: "sr-only", href: W.url, target: "_blank", rel: "noopener", textContent: `${W.word}: open ${W.url}` });
+        $("#stage").append(a); TH?.on((id, t) => b3.setKind(t.kind));
+        return;
+      }
+    } catch (e) { console.warn("3D badge unavailable:", e); }
+  }
 
   const rig = $("#rig"), swing = $("#swing"), stage = $("#stage");
   let L = 0; const layout = () => { L = Math.max(90, Math.min(250, innerHeight * 0.24)); rig.style.setProperty("--strap", `${L}px`); }; layout(); addEventListener("resize", layout);

@@ -316,7 +316,10 @@
     "subtitle": "Sajin Shivdas · Cybersecurity Expert",
     "footLeft": "Visit ↗",
     "footRight": "Abu Dhabi, UAE",
-    "hint": "Drag the pass · click to visit"
+    "hint": "Drag the pass · click to visit",
+    "render": "3d",
+    "image": "/img/pass/hacker.jpg",
+    "strapText": "SAJINSHIVDAS.COM"
   },
   "contactTab": {
     "greeting": "Dear Sajin,",

@@ -38,6 +38,13 @@ test("tab page options: news links may be site paths, unsafe links rejected, the
   const t = validateContent({ site: { themes: { pageToggle: false, pageLight: "whiteneon", pageDark: "bogus", list: {} } } }, seed).site.themes;
   assert.equal(t.pageToggle, false); assert.equal(t.pageLight, "whiteneon"); assert.equal(t.pageDark, "dark");
 });
+test("website pass: built-in or uploaded photo only, render style checked, empty photo kept", () => {
+  assert.equal(validateContent({}, seed).websiteTab.image, "/img/pass/hacker.jpg");
+  const w = (x) => validateContent({ websiteTab: x }, seed).websiteTab;
+  assert.equal(w({ image: "/media/abc.jpg" }).image, "/media/abc.jpg");
+  assert.equal(w({ image: "https://evil.example/x.jpg" }).image, "");
+  assert.equal(w({ image: "" }).image, ""); assert.equal(w({ render: "vr" }).render, "3d"); assert.equal(w({ render: "flat" }).render, "flat");
+});
 test("validateContent rejects unsafe links only when strict", () => {
   const bad = { ...seed, contact: { ...seed.contact, links: [{ label: "x", url: "javascript:alert(1)" }] } };
   assert.throws(() => validateContent(bad, seed, true), /link must start/);
