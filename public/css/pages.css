@@ -90,7 +90,7 @@ body.no-veil .veil { display: none; }
 @keyframes blink { 50% { opacity: .15; } }
 
 /* ---------------- Get in touch: letter and ticket ---------------- */
-.desk { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 560px) 270px; justify-content: center; align-items: start; gap: 0; padding: 96px 22px 80px; min-height: 100vh; }
+.desk { position: relative; z-index: 1; overflow-x: clip; display: grid; grid-template-columns: minmax(0, 560px) 270px; justify-content: center; align-items: start; gap: 0; padding: 96px 22px 80px; min-height: 100vh; }
 .letter { position: relative; margin: 0; padding: 44px 48px 30px; color: var(--ink); background: var(--paper); border-radius: 2px;
   box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 50px 80px -40px rgba(0,0,0,.8), 0 18px 30px -18px rgba(0,0,0,.6);
   background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 3px 3px; transform-origin: 50% 0; }
