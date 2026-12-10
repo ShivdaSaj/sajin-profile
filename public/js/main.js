@@ -173,7 +173,8 @@ function cursor() {
   const c = $("#cursor"); if (coarse || reducedMotion) { c.remove(); return; }
   let x = -100, y = -100, cx = x, cy = y;
   addEventListener("pointermove", (e) => { x = e.clientX; y = e.clientY; c.classList.toggle("on-link", !!e.target.closest?.("a,button")); }, { passive: true });
-  const loop = () => { cx += (x - cx) * 0.2; cy += (y - cy) * 0.2; c.style.transform = `translate3d(${cx}px,${cy}px,0)`; requestAnimationFrame(loop); }; loop();
+  const k = document.documentElement.dataset.cursor === "dot" ? 0.35 : 0.28; // the dot stands in for the pointer, so it trails less
+  const loop = () => { cx += (x - cx) * k; cy += (y - cy) * k; c.style.transform = `translate3d(${cx}px,${cy}px,0)`; requestAnimationFrame(loop); }; loop();
 }
 
 async function boot() {

@@ -43,7 +43,7 @@
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t.bg);
   }
   var current = themeAt(Date.now()), mode = modeAt(Date.now());
-  apply(current); root.setAttribute("data-mode", mode);
+  apply(current); root.setAttribute("data-mode", mode); root.setAttribute("data-cursor", T.cursor || "ring");
   function tick() {
     var now = Date.now(), id = themeAt(now), md = modeAt(now), i;
     if (id !== current) { current = id; apply(id); for (i = 0; i < onTheme.length; i++) onTheme[i](id, T.list[id]); }

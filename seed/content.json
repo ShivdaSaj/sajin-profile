@@ -16,6 +16,7 @@
       "galaxyWaves": 1,
       "galaxyDust": 0.16,
       "followSystem": false,
+      "cursor": "ring",
       "enabled": [
         "dark",
         "light",

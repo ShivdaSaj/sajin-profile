@@ -232,6 +232,8 @@ function drawThemes() {
     T.selection === "fixed"
       ? grid(field("Theme", def), h("div", { class: "checks" }, check(T, "followSystem", "Use Light for visitors whose device is set to light mode (if Light is in rotation)")))
       : grid(field("Change theme every", secs(T, "interval")), field("Order", select(T, "order", [["sequence", "In order"], ["random", "Random"]])), field("Starting / fallback theme", def)),
+    h("h3", {}, "Cursor (home page)"),
+    seg(T, "cursor", [["ring", "Pointer + ring", "The normal pointer, with a soft ring that follows it and grows over links."], ["system", "Pointer only", "Just the normal mouse pointer."], ["dot", "Custom dot", "A small dot replaces the pointer (the original look)."]]),
     h("p", { class: "intro" }, T.selection === "auto" ? `Rotating through: ${T.enabled.map((x) => T.list[x].label).join(" → ")}. All visitors see the same theme at the same time; open pages change live.` : null));
   drawGeneral();
   return [panel("Themes & effects", "Only you choose the look: visitors no longer see a theme switcher. Previews show the last saved version, so save first.", general),

@@ -114,10 +114,14 @@ a.work-link:hover .work-title { text-decoration: underline; text-underline-offse
 .mono:hover::after, .mono:focus-visible::after { opacity: 1; transform: none; }
 .foot-right:hover { color: var(--fg); }
 
-/* cursor */
-.cursor { position: fixed; left: 0; top: 0; z-index: 30; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--fg); mix-blend-mode: difference; pointer-events: none; transition: width .25s var(--ease), height .25s var(--ease), margin .25s var(--ease); }
+/* cursor: the normal pointer always shows ("system"), with a soft follower ring ("ring", default);
+   "dot" is the original custom dot that replaces the pointer */
+.cursor { position: fixed; left: 0; top: 0; z-index: 30; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--fg); mix-blend-mode: difference; pointer-events: none; transition: width .25s var(--ease), height .25s var(--ease), margin .25s var(--ease), opacity .3s; }
 .cursor.on-link { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
-@media (hover: hover) and (pointer: fine) { body, a, button { cursor: none; } }
+:root[data-cursor="system"] .cursor { display: none; }
+:root[data-cursor="ring"] .cursor { width: 30px; height: 30px; margin: -15px 0 0 -15px; background: transparent; border: 1.5px solid var(--fg); mix-blend-mode: normal; opacity: .55; }
+:root[data-cursor="ring"] .cursor.on-link { width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 1; }
+@media (hover: hover) and (pointer: fine) { :root[data-cursor="dot"] body, :root[data-cursor="dot"] a, :root[data-cursor="dot"] button { cursor: none; } }
 
 @media (max-width: 760px) {
   .hero-title { flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; position: absolute; top: 92px; left: var(--pad); right: var(--pad); font-size: clamp(30px, 9.5vw, 44px); }
@@ -145,7 +149,7 @@ body.can-drag { cursor: grab; }
 body.can-drag.is-dragging { cursor: grabbing; user-select: none; }
 body.can-drag .cursor { width: 46px; height: 46px; margin: -23px 0 0 -23px; background: transparent; border: 1px solid var(--fg); mix-blend-mode: normal; }
 body.can-drag.is-dragging .cursor { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
-@media (hover: hover) and (pointer: fine) { body.can-drag, body.can-drag.is-dragging { cursor: none; } }
+@media (hover: hover) and (pointer: fine) { :root[data-cursor="dot"] body.can-drag, :root[data-cursor="dot"] body.can-drag.is-dragging { cursor: none; } }
 
 /* ---------- themes ---------- */
 :root { --particle: #fff; --particle2: #fff; --particle3: #fff; }
@@ -164,7 +168,7 @@ body.can-drag.is-dragging .cursor { width: 34px; height: 34px; margin: -17px 0 0
 :root[data-theme="matrix"] .kicker, :root[data-theme="matrix"] .label, :root[data-theme="matrix"] .work-idx { color: var(--accent); }
 :root[data-theme="matrix"] .work-thumb img { filter: grayscale(1) brightness(.7) sepia(1) hue-rotate(70deg) saturate(3); }
 :root[data-theme="matrix"] .work-link:hover .work-thumb img { filter: none; }
-:root[data-kind="light"] .cursor { background: #fff; }
+:root[data-kind="light"][data-cursor="dot"] .cursor { background: #fff; }
 :root[data-kind="light"] .work-thumb { box-shadow: 0 18px 40px -22px rgba(0,0,0,.45); }
 :root[data-kind="light"] .work-thumb img { filter: grayscale(.4); }
 :root[data-kind="light"] .map-label { text-shadow: 0 0 10px var(--bg), 0 0 3px var(--bg), 0 0 2px var(--bg); }
@@ -184,7 +188,7 @@ body.can-drag.is-dragging .cursor { width: 34px; height: 34px; margin: -17px 0 0
 :root[data-mode="gaseous"] .char, :root[data-mode="gaseous"] .echar { transform: translateY(18%) scale(1.04); filter: blur(12px); transition: transform 1.3s var(--ease), opacity 1.3s var(--ease), filter 1.3s var(--ease); }
 :root[data-mode="gaseous"] .is-ready .char, :root[data-mode="gaseous"] .s-contact.in .echar { filter: blur(0); transform: none; }
 :root[data-mode="gaseous"] .work-thumb { border-radius: 18px; }
-:root[data-mode="gaseous"] .cursor { width: 46px; height: 46px; margin: -23px 0 0 -23px; filter: blur(10px); opacity: .7; }
+:root[data-mode="gaseous"][data-cursor="dot"] .cursor { width: 46px; height: 46px; margin: -23px 0 0 -23px; filter: blur(10px); opacity: .7; }
 :root[data-mode="gaseous"] .pin { filter: blur(.6px); box-shadow: 0 0 14px 4px color-mix(in srgb, var(--accent) 50%, transparent); }
 @media (prefers-reduced-motion: reduce) { .mist i { animation: none; } :root[data-mode="gaseous"] .sticky > *, :root[data-mode="gaseous"] .word, :root[data-mode="gaseous"] .char { filter: none !important; } }
 /* ---------- galaxy mode: nebula colours behind the page, cosmic-dust text ---------- */
