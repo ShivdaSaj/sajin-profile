@@ -17,6 +17,9 @@
       "galaxyDust": 0.16,
       "followSystem": false,
       "cursor": "ring",
+      "pageToggle": true,
+      "pageLight": "light",
+      "pageDark": "dark",
       "enabled": [
         "dark",
         "light",
@@ -337,5 +340,40 @@
     "ticketSub": "Desk · Abu Dhabi",
     "replyDays": 2,
     "thanks": "Letter received. I'll reply within two working days."
+  },
+  "pagesUi": {
+    "commandMenu": true,
+    "whatsNew": true,
+    "newsTitle": "What's new",
+    "news": [
+      {
+        "tag": "Site",
+        "title": "Write me a letter",
+        "summary": "The Get in touch page now takes signed letters, with a live intake ticket.",
+        "url": "/contact",
+        "date": "2026-12-10"
+      },
+      {
+        "tag": "Site",
+        "title": "Night-view maps",
+        "summary": "India and the UAE drawn from NASA's Black Marble satellite imagery.",
+        "url": "/",
+        "date": "2026-11-18"
+      },
+      {
+        "tag": "Project",
+        "title": "Infosec Tools",
+        "summary": "700 security and engineering tools in four toolkits, rebuilt natively.",
+        "url": "https://infosectools.sajinshivdas.online",
+        "date": "2026-11-17"
+      },
+      {
+        "tag": "Project",
+        "title": "Forensics Atlas",
+        "summary": "A visual, searchable atlas of DFIR tools and resources.",
+        "url": "https://forensics.sajinshivdas.online",
+        "date": "2026-11-10"
+      }
+    ]
   }
 }

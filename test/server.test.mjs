@@ -31,6 +31,13 @@ test("map pages: NASA by default, custom maps need an uploaded picture, values c
   assert.equal(m.india.source, "nasa"); assert.equal(m.india.image, "");
   assert.equal(m.uae.source, "custom"); assert.equal(m.uae.image, "/media/abc123.jpg"); assert.equal(m.uae.pinX, 1); assert.equal(m.uae.photoOpacity, 0.1);
 });
+test("tab page options: news links may be site paths, unsafe links rejected, theme ids checked", () => {
+  const u = validateContent({ pagesUi: { news: [{ title: "A", url: "/contact", date: "2026-12-10" }, { title: "B", url: "https://x.example" }, { title: "C", url: "//evil.example", date: "nope" }, { title: "" }] } }, seed).pagesUi;
+  assert.deepEqual(u.news.map((n) => n.url), ["/contact", "https://x.example", ""]); assert.equal(u.news[2].date, ""); assert.equal(u.news.length, 3);
+  assert.throws(() => validateContent({ pagesUi: { news: [{ title: "X", url: "javascript:alert(1)" }] } }, seed, true), /link must start/);
+  const t = validateContent({ site: { themes: { pageToggle: false, pageLight: "whiteneon", pageDark: "bogus", list: {} } } }, seed).site.themes;
+  assert.equal(t.pageToggle, false); assert.equal(t.pageLight, "whiteneon"); assert.equal(t.pageDark, "dark");
+});
 test("validateContent rejects unsafe links only when strict", () => {
   const bad = { ...seed, contact: { ...seed.contact, links: [{ label: "x", url: "javascript:alert(1)" }] } };
   assert.throws(() => validateContent(bad, seed, true), /link must start/);

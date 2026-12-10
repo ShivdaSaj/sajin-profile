@@ -54,3 +54,8 @@ This profile site borrows the *concept* of https://ingrassiadaniel.it/ (a single
 - `public/website.html`, `public/contact.html`, `public/css/pages.css`, `public/js/pages.js`; tabs added to the home page; native cross-document view transitions.
 - The pass is DOM with a two-level damped pendulum (rig about the top pivot, card about the clasp), drop-in spring, drag with stretch, 3D tilt and sheen; a click (not a drag) opens the website.
 - Letters are validated and stored on the server (`DATA_DIR/messages`), read in the admin under Messages.
+
+### clone-site teardown of /studio (analyze-only)
+
+Run with the `clone-site` skill (probes: surface map, motion, design tokens at 1440/768/390, interaction sweep). Full write-up in [docs/teardown-studio/TEARDOWN.md](docs/teardown-studio/TEARDOWN.md).
+Applied to the Website tab (own code): paper texture with a dot lattice and moving grain (pre-rendered PNG noise, cheap on phones), a heavier bevelled pass with rivets, Light/Dark toggle, ⌘K command menu, What's new bell with time-ago cards, LCP chip in the status strip, arrow-roll hover. Not copied: fonts, logo, art, the WebGL shaders, presence/analytics services.

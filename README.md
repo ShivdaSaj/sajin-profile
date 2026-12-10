@@ -20,6 +20,7 @@ Live at **https://me.sajinshivdas.online**. A single scroll story told by one We
 Every page has a tab bar: **Profile** (the scroll story), **Website** and **Get in touch**, with smooth page transitions.
 
 - **Website** (`/website`): a website pass hangs from a lanyard. It drops in, swings, can be dragged and let go, and a click opens your website (word and link set in the admin).
+- **Header options on these two pages** (each can be switched off in the admin): a **Light / Dark toggle** (the visitor's choice is kept on their device and applies to these two pages only; the home page always follows your theme settings), a **⌘K command menu** (pages, projects, actions like copy email, theme), and a **What's new** bell with your own update list. The background is textured paper with a moving film grain.
 - **Get in touch** (`/contact`): visitors write a letter: pick a reason, add their email, write, sign on the signature pad, add their name and send. An intake ticket fills in as they write and is stamped with a job number when the letter arrives. Letters are kept in the data volume (up to 500) and read under **Messages** in the admin, with a reply-by-email button. A hidden honeypot field and a limit of 5 letters per hour per visitor keep spam down.
 
 ## Themes

@@ -9,8 +9,18 @@
   var q = {}; try { var sp = new URLSearchParams(location.search); q.theme = sp.get("theme"); q.mode = sp.get("mode"); } catch (e) { /* old browser */ }
   var hash = function (n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return (n ^ (n >>> 15)) >>> 0; };
 
+  // the Website / Get in touch pages may offer a light/dark toggle (admin option); the visitor's choice is kept on
+  // their device and applies to those pages only, the home page always follows the admin settings
+  var tabPage = root.hasAttribute("data-tabpage") && T.pageToggle, KEY = "sp-tab-theme";
+  var choice = null; if (tabPage) { try { choice = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ } }
+  function chosen() {
+    if (choice === "light") return T.pageLight; if (choice === "dark") return T.pageDark;
+    if (choice === "system" && window.matchMedia) return matchMedia("(prefers-color-scheme: light)").matches ? T.pageLight : T.pageDark;
+    return null;
+  }
   function themeAt(now) {
     if (q.theme && T.list[q.theme]) return q.theme;
+    var c = tabPage && chosen(); if (c && T.list[c]) return c;
     var list = T.enabled.length ? T.enabled : [T.default];
     if (T.selection === "auto" && list.length > 1) {
       var period = Math.floor(now / 1000 / T.interval);
@@ -49,7 +59,7 @@
     if (id !== current) { current = id; apply(id); for (i = 0; i < onTheme.length; i++) onTheme[i](id, T.list[id]); }
     if (md !== mode) { mode = md; root.setAttribute("data-mode", md); for (i = 0; i < onMode.length; i++) onMode[i](md); }
   }
-  if (T.selection === "auto" || T.mode === "auto") setInterval(tick, 1000);
+  if (T.selection === "auto" || T.mode === "auto" || tabPage) setInterval(tick, 1000);
   window.__spTheme = {
     data: T,
     get id() { return current; },
@@ -57,5 +67,10 @@
     get mode() { return mode; },
     on: function (fn) { onTheme.push(fn); },
     onMode: function (fn) { onMode.push(fn); },
+    get choice() { return choice || (T.list[current].kind === "light" ? "light" : "dark"); },
+    choose: function (c) { // "light" | "dark" | "system", tab pages only
+      if (!tabPage) return; choice = c; try { localStorage.setItem(KEY, c); } catch (e) { /* storage blocked */ }
+      var id = themeAt(Date.now()); if (id !== current) { current = id; apply(id); for (var i = 0; i < onTheme.length; i++) onTheme[i](id, T.list[id]); }
+    },
   };
 })();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" style="{{THEME_STYLE}}" data-theme="{{THEME_ID}}">
+<html lang="en" style="{{THEME_STYLE}}" data-theme="{{THEME_ID}}" data-tabpage>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,10 +15,12 @@
 <body class="tab-page is-intro" data-page="contact">
   <a class="skip" href="#main">Skip to content</a>
   <div class="paper" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
   <div class="hud" aria-hidden="true"></div>
   <header class="topnav">
     <a class="brand" href="/" aria-label="Home"><span class="brand-o">S</span><span class="brand-w">Contact</span></a>
     <nav class="tabs" aria-label="Pages"><a href="/">Profile</a><a href="/website">Website</a><a href="/contact" aria-current="page">Get in touch</a></nav>
+    <div class="tools" id="tools"></div>
   </header>
   <main id="main" tabindex="-1">
     <h1 class="sr-only">Get in touch</h1>
