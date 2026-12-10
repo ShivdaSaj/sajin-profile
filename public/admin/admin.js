@@ -62,7 +62,7 @@ function thumbEditor(w) {
 // ---------- sections ----------
 const SECTIONS = [
   ["hero", "1 · Hero"], ["portrait", "Portrait particles"], ["statement", "2 · Statement"], ["globe", "3 · Globe"], ["location", "4 & 5 · Maps"],
-  ["approach", "6 · How I work"], ["works", "7 · Selected works"], ["contact", "8 · Contact & footer"], ["themes", "Themes & effects"], ["site", "Site"], ["security", "Admin password"], ["backups", "Backups"],
+  ["approach", "6 · How I work"], ["works", "7 · Selected works"], ["contact", "8 · Contact & footer"], ["websiteTab", "Website tab"], ["contactTab", "Get in touch tab"], ["messages", "Messages"], ["themes", "Themes & effects"], ["site", "Site"], ["security", "Admin password"], ["backups", "Backups"],
 ];
 function draw() {
   drawTop();
@@ -94,6 +94,25 @@ function draw() {
     site: () => panel("Site", "Browser title and search description. Colours live under Themes & effects.",
       grid(field("Title", text(c.site, "title", { max: 120 }), null, true), field("Description", text(c.site, "description", { area: true, rows: 2, max: 300 }), null, true))),
     themes: drawThemes,
+    websiteTab: () => [panel("Page tabs", "The tab names shown at the top of every page.",
+        grid(field("Profile tab", text(c.nav, "profile", { max: 24 })), field("Website tab", text(c.nav, "website", { max: 24 })), field("Get in touch tab", text(c.nav, "contact", { max: 24 })))),
+      panel("Website tab", "A website pass hangs from a lanyard: it drops in, swings, can be dragged, and a click opens your website.",
+        grid(field("Word on the pass", text(c.websiteTab, "word", { max: 60 })), field("Link", text(c.websiteTab, "url", { type: "url", max: 500, placeholder: "https://…" })),
+          field("Label (top left)", text(c.websiteTab, "passLabel", { max: 30 })), field("Year (top right)", text(c.websiteTab, "year", { max: 12 })),
+          field("Line under the word", text(c.websiteTab, "subtitle", { max: 80 }), null, true),
+          field("Bottom left", text(c.websiteTab, "footLeft", { max: 30 })), field("Bottom right", text(c.websiteTab, "footRight", { max: 40 })), field("Hint under the pass", text(c.websiteTab, "hint", { max: 60 }))),
+        h("div", { class: "actions" }, h("a", { class: "btn sm", href: "/website", target: "_blank", rel: "noopener" }, "Open the Website tab ↗")))],
+    contactTab: () => panel("Get in touch tab", "Visitors write you a letter, sign it and send it. Letters arrive under Messages.",
+      grid(field("Greeting", text(c.contactTab, "greeting", { max: 60 })), field("Letterhead name", text(c.contactTab, "name", { max: 60 })),
+        field("Letterhead title", text(c.contactTab, "title", { max: 90 })), field("Letterhead email", text(c.contactTab, "email", { max: 120 })), field("Letterhead location", text(c.contactTab, "location", { max: 60 })),
+        field("RE choices (comma separated, up to 6)", h("input", { type: "text", value: c.contactTab.reasons.join(", "), oninput: (e) => { c.contactTab.reasons = e.target.value.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6); markDirty(); } }), null, true),
+        field("From placeholder", text(c.contactTab, "fromPlaceholder", { max: 60 })), field("Via placeholder", text(c.contactTab, "viaPlaceholder", { max: 60 })), field("Message placeholder", text(c.contactTab, "messagePlaceholder", { max: 80 })),
+        field("Sign-off", text(c.contactTab, "signoff", { max: 40 })), field("Send button", text(c.contactTab, "sendLabel", { max: 24 })), field("Note by the button", text(c.contactTab, "note", { max: 60 })),
+        field("Ticket title", text(c.contactTab, "ticketTitle", { max: 50 })), field("Ticket subtitle", text(c.contactTab, "ticketSub", { max: 50 })),
+        field("Reply within (working days)", h("input", { type: "number", min: 1, max: 30, value: c.contactTab.replyDays, oninput: (e) => { c.contactTab.replyDays = Math.max(1, Math.min(30, +e.target.value || 2)); markDirty(); } })),
+        field("Thank-you message", text(c.contactTab, "thanks", { area: true, rows: 2, max: 200 }), null, true)),
+      h("div", { class: "actions" }, h("a", { class: "btn sm", href: "/contact", target: "_blank", rel: "noopener" }, "Open the Get in touch tab ↗"))),
+    messages: drawMessages,
     security: drawSecurity,
     backups: drawBackups,
   };
@@ -252,6 +271,23 @@ async function drawSecurity() {
     h("h3", {}, "Confirm"), grid(field("Current password (either one that works now)", cur)), err,
     h("div", { class: "actions" }, h("button", { type: "button", class: "btn primary", onclick: () => submit("PUT") }, "Save password settings"),
       info.panelPassword && info.envPassword ? h("button", { type: "button", class: "btn danger", onclick: () => confirm("Remove the panel password and use only the .env password?") && submit("DELETE") }, "Remove panel password") : null));
+}
+
+// Letters sent from the Get in touch page.
+async function drawMessages() {
+  const all = await api("/api/admin/messages").catch(() => []);
+  const fmt = (d) => new Date(d).toLocaleString();
+  const item = (m) => h("article", { class: `letter-item${m.read ? "" : " unread"}` },
+    h("div", { class: "item-head" }, h("b", {}, `${m.job} · ${m.name}`), h("small", { class: "muted" }, ` ${fmt(m.receivedAt)}`), h("span", { class: "spacer" }),
+      h("button", { type: "button", class: "btn sm", onclick: async () => { await api(`/api/admin/messages/${m.file}`, { method: "PATCH", body: JSON.stringify({ read: !m.read }) }); draw(); } }, m.read ? "Mark unread" : "Mark read"),
+      h("button", { type: "button", class: "btn sm danger", onclick: async () => { if (!confirm(`Delete letter ${m.job}?`)) return; await api(`/api/admin/messages/${m.file}`, { method: "DELETE" }); toast("Deleted"); draw(); } }, "Delete")),
+    h("p", { class: "meta" }, h("span", {}, "RE: ", h("b", {}, m.re || "—")), h("span", {}, "From: ", h("a", { href: `mailto:${m.from}` }, m.from)), m.via ? h("span", {}, "Via: ", m.via) : null),
+    h("p", { class: "body" }, m.message),
+    m.signature ? h("img", { class: "sig-img", src: m.signature, alt: `Signature of ${m.name}` }) : null,
+    h("div", { class: "actions" }, h("a", { class: "btn sm primary", href: `mailto:${m.from}?subject=${encodeURIComponent(`Re: ${m.re} (${m.job})`)}` }, "Reply by email")));
+  const unread = all.filter((m) => !m.read).length;
+  return panel("Messages", all.length ? `${all.length} letter${all.length > 1 ? "s" : ""}, ${unread} unread. Letters are kept in the data volume (up to 500).` : "No letters yet. They appear here when someone sends one from the Get in touch tab.",
+    h("div", { class: "list" }, all.map(item)));
 }
 
 async function drawBackups() {

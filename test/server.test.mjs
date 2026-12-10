@@ -1,7 +1,7 @@
 // Content validation and the admin API (auth, CSRF, link checks, portrait upload, backups).
 import test from "node:test"; import assert from "node:assert/strict";
 import { spawn } from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path";
-import { validateContent, validatePortrait } from "../lib/content.mjs";
+import { validateContent, validatePortrait, validateLetter } from "../lib/content.mjs";
 const root = new URL("..", import.meta.url).pathname;
 const seed = JSON.parse(fs.readFileSync(path.join(root, "seed/content.json"), "utf8"));
 
@@ -134,5 +134,35 @@ test("admin password: panel password, modes, re-auth, lockout safety, never publ
     // with no .env password, only the panel mode is allowed and the panel password can't be removed
     p.kill(); ({ p, port } = await start(dir, { ADMIN_PASSWORD: "" })); B = `http://127.0.0.1:${port}`;
     assert.equal((await (await fetch(B + "/api/admin/status")).json()).enabled, false);
+  } finally { p.kill(); }
+});
+
+test("letters: validation, honeypot, job numbers, admin inbox, rate limit; tab pages are served", async () => {
+  const R = ["Security project", "Forensics"];
+  assert.throws(() => validateLetter({ from: "nope", message: "hi there", name: "A" }, R), /email/);
+  assert.throws(() => validateLetter({ from: "a@b.co", message: "", name: "A" }, R), /few words/);
+  assert.throws(() => validateLetter({ from: "a@b.co", message: "hello", name: "A", signature: "data:image/svg+xml;base64,AAAA" }, R), /Signature/);
+  assert.equal(validateLetter({ from: "a@b.co", message: "hello", name: "A", re: "evil" }, R).re, "Security project");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sp-")); const { p, port } = await start(dir); const B = `http://127.0.0.1:${port}`;
+  try {
+    for (const page of ["/website", "/contact"]) { const r = await fetch(B + page); assert.equal(r.status, 200); const html = await r.text(); assert.match(html, /theme-data/); assert.ok(!html.includes("{{")); }
+    const send = (body) => fetch(B + "/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const sig = "data:image/png;base64,iVBORw0KGgo=";
+    let r = await send({ from: "a@b.co", message: "Hello Sajin", name: "Ann", re: "Forensics", signature: sig }); assert.equal(r.status, 200);
+    assert.equal((await r.json()).job, "SS-0001");
+    assert.equal((await (await send({ from: "a@b.co", message: "Hello", name: "Bot", website: "spam.example" })).json()).job, "SS-0000"); // honeypot: accepted, not stored
+    r = await send({ from: "c@d.co", message: "Second", name: "Bo" }); assert.equal((await r.json()).job, "SS-0002");
+    assert.equal((await send({ from: "bad", message: "x y", name: "C" })).status, 400);
+    const login = await fetch(B + "/api/admin/login", { method: "POST", body: JSON.stringify({ password: "test-pass" }) }); const ck = login.headers.get("set-cookie").split(";")[0];
+    const H = { cookie: ck, "X-Requested-With": "sajin-profile", "Content-Type": "application/json" };
+    assert.equal((await fetch(B + "/api/admin/messages")).status, 401);
+    const list = await (await fetch(B + "/api/admin/messages", { headers: H })).json(); assert.equal(list.length, 2); assert.equal(list[1].re, "Forensics"); assert.equal(list[1].signature, sig);
+    assert.equal((await fetch(B + `/api/admin/messages/${list[0].file}`, { method: "PATCH", headers: H, body: JSON.stringify({ read: true }) })).status, 200);
+    assert.equal((await fetch(B + `/api/admin/messages/${list[0].file}`, { method: "DELETE", headers: H })).status, 200);
+    assert.equal((await fetch(B + "/api/admin/messages/..%2Fcontent.json", { method: "DELETE", headers: H })).status, 404);
+    assert.equal((await (await fetch(B + "/api/admin/messages", { headers: H })).json()).length, 1);
+    await send({ from: "e@f.co", message: "Third", name: "D" }); await send({ from: "e@f.co", message: "Fourth", name: "D" }); await send({ from: "e@f.co", message: "Fifth", name: "D" }); // five counted letters (the bot one and the invalid one do not count)
+    assert.equal((await send({ from: "e@f.co", message: "Sixth", name: "D" })).status, 429);
+    assert.ok(!(await (await fetch(B + "/api/content")).text()).includes("Hello Sajin")); // letters are never public
   } finally { p.kill(); }
 });

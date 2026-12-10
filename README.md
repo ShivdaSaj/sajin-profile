@@ -15,6 +15,13 @@ Live at **https://me.sajinshivdas.online**. A single scroll story told by one We
 | 8 | Closing line | spiral |
 | 9 | Contact: email, links, footer | a frame drawn around the email |
 
+## Tabs
+
+Every page has a tab bar: **Profile** (the scroll story), **Website** and **Get in touch**, with smooth page transitions.
+
+- **Website** (`/website`): a website pass hangs from a lanyard. It drops in, swings, can be dragged and let go, and a click opens your website (word and link set in the admin).
+- **Get in touch** (`/contact`): visitors write a letter: pick a reason, add their email, write, sign on the signature pad, add their name and send. An intake ticket fills in as they write and is stamped with a job number when the letter arrives. Letters are kept in the data volume (up to 500) and read under **Messages** in the admin, with a reply-by-email button. A hidden honeypot field and a limit of 5 letters per hour per visitor keep spam down.
+
 ## Themes
 
 Four themes, each with its own colours and effects, all editable under **Themes & effects** in the admin panel:

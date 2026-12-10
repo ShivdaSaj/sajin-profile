@@ -6,7 +6,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { validateContent, validatePortrait } from "./lib/content.mjs";
+import { validateContent, validatePortrait, validateLetter } from "./lib/content.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, "public");
@@ -15,6 +15,7 @@ const CONTENT_FILE = path.join(DATA_DIR, "content.json");
 const PORTRAIT_FILE = path.join(DATA_DIR, "portrait.json");
 const MEDIA = path.join(DATA_DIR, "media");
 const BACKUPS = path.join(DATA_DIR, "backups");
+const INBOX = path.join(DATA_DIR, "messages"); // letters from the Get in touch page, one JSON file each
 const PORT = Number(process.env.PORT || 8080);
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const AUTH_FILE = path.join(DATA_DIR, "auth.json");
@@ -26,7 +27,7 @@ const SECURE_COOKIE = process.env.COOKIE_SECURE !== "false";
 const SEED = JSON.parse(fs.readFileSync(path.join(ROOT, "seed", "content.json"), "utf8"));
 
 // ---------- content store ----------
-fs.mkdirSync(BACKUPS, { recursive: true }); fs.mkdirSync(MEDIA, { recursive: true });
+fs.mkdirSync(BACKUPS, { recursive: true }); fs.mkdirSync(MEDIA, { recursive: true }); fs.mkdirSync(INBOX, { recursive: true });
 // Uploaded images are accepted only if their bytes really are JPEG, PNG or WebP.
 const IMAGE_TYPES = [["jpg", "image/jpeg", (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff], ["png", "image/png", (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))],
   ["webp", "image/webp", (b) => b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP"]];
@@ -51,6 +52,7 @@ async function saveContent(next, who) {
 
 // ---------- auth ----------
 const sessions = new Map(); // token -> expiry
+const letters = new Map(); // ip -> recent letter timestamps
 const attempts = new Map(); // ip -> {count, until}
 const sha = (s) => crypto.createHash("sha256").update(s).digest();
 // Admin passwords: the .env ADMIN_PASSWORD and/or one set in the panel (scrypt hash in DATA_DIR/auth.json,
@@ -82,7 +84,7 @@ const cookies = (req) => Object.fromEntries((req.headers.cookie || "").split(";"
 function isAdmin(req) { const t = cookies(req).sp_session; const exp = t && sessions.get(t); if (!exp) return false; if (exp < Date.now()) { sessions.delete(t); return false; } return true; }
 const clientIp = (req) => (TRUST_PROXY && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "?";
 const sessionCookie = (token, maxAge) => `sp_session=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${SECURE_COOKIE ? "; Secure" : ""}`;
-setInterval(() => { const now = Date.now(); for (const [k, e] of sessions) if (e < now) sessions.delete(k); for (const [k, a] of attempts) if (a.until < now) attempts.delete(k); }, 60000).unref();
+setInterval(() => { const now = Date.now(); for (const [k, e] of sessions) if (e < now) sessions.delete(k); for (const [k, a] of attempts) if (a.until < now) attempts.delete(k); for (const [k, t] of letters) if (!t.some((x) => x > now - 3600e3)) letters.delete(k); }, 60000).unref();
 
 // ---------- http helpers ----------
 const httpError = (status, message) => Object.assign(new Error(message), { status });
@@ -101,6 +103,7 @@ async function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === "/" || rel === "/index.html") rel = "/index.html";
   else if (rel === "/admin" || rel === "/admin/") rel = "/admin/index.html";
+  else if (rel === "/website" || rel === "/contact") rel = `${rel}.html`; // the two tab pages
   const file = path.normalize(path.join(PUBLIC, rel)); if (!file.startsWith(PUBLIC + path.sep)) return send(res, 403, "Forbidden");
   try {
     let data = await fsp.readFile(file);
@@ -130,6 +133,22 @@ async function handle(req, res) {
     try { return send(res, 200, await fsp.readFile(PORTRAIT_FILE), { "Content-Type": "application/json", "Cache-Control": "no-cache" }); } catch { return json(res, 404, { ok: false, error: "No portrait" }); }
   }
 
+  if (p === "/api/contact" && req.method === "POST") {
+    // public letter box: a hidden honeypot field, 5 letters per IP per hour, 500 letters kept at most
+    const now = Date.now(), sent = (letters.get(ip) || []).filter((t) => t > now - 3600e3);
+    if (sent.length >= 5) throw httpError(429, "Too many letters from here. Try again in an hour.");
+    const body = await readJson(req, 160 * 1024);
+    if (body.website) return json(res, 200, { ok: true, job: "SS-0000" }); // bots fill the hidden field
+    const letter = validateLetter(body, content.contactTab.reasons);
+    const files = (await fsp.readdir(INBOX)).filter((f) => f.endsWith(".json"));
+    if (files.length >= 500) throw httpError(503, "The letter box is full right now. Please email instead.");
+    const seq = files.map((f) => +f.split("-")[1] || 0).reduce((a, b) => Math.max(a, b), 0) + 1; // job numbers keep counting up
+    const job = `SS-${String(seq).padStart(4, "0")}`, id = `${String(seq).padStart(6, "0")}-${crypto.randomBytes(4).toString("hex")}`;
+    const record = { id, job, receivedAt: new Date().toISOString(), read: false, ...letter };
+    await writeAtomic(path.join(INBOX, `m-${id}.json`), JSON.stringify(record));
+    sent.push(now); letters.set(ip, sent); console.log(`[contact] letter ${job} from ${ip}`);
+    return json(res, 200, { ok: true, job, receivedAt: record.receivedAt });
+  }
   if (p === "/api/admin/status") return json(res, 200, { enabled: adminEnabled(), authenticated: isAdmin(req) });
   if (p === "/api/admin/login" && req.method === "POST") {
     if (!adminEnabled()) throw httpError(503, "Admin is disabled: set ADMIN_PASSWORD on the server");
@@ -189,6 +208,17 @@ async function handle(req, res) {
       return json(res, 200, { ok: true, url: `/media/${name}` });
     }
     if (p === "/api/admin/portrait" && req.method === "DELETE") { await saveContent({ ...content, portrait: { enabled: false, updatedAt: new Date().toISOString() } }, ip); return json(res, 200, { ok: true }); }
+    if (p === "/api/admin/messages" && req.method === "GET") {
+      const files = (await fsp.readdir(INBOX)).filter((f) => f.endsWith(".json")).sort().reverse();
+      const all = []; for (const f of files) { try { all.push({ file: f, ...JSON.parse(await fsp.readFile(path.join(INBOX, f), "utf8")) }); } catch { /* skip */ } }
+      return json(res, 200, all);
+    }
+    const mm = /^\/api\/admin\/messages\/(m-[\w-]+\.json)$/.exec(p);
+    if (mm && (req.method === "DELETE" || req.method === "PATCH")) {
+      const file = path.join(INBOX, mm[1]); let rec; try { rec = JSON.parse(await fsp.readFile(file, "utf8")); } catch { throw httpError(404, "No such letter"); }
+      if (req.method === "DELETE") await fsp.unlink(file); else { rec.read = (await readJson(req, 1024)).read !== false; await writeAtomic(file, JSON.stringify(rec)); }
+      return json(res, 200, { ok: true });
+    }
     if (p === "/api/admin/backups" && req.method === "GET") return json(res, 200, (await fsp.readdir(BACKUPS)).filter((f) => f.startsWith("content-")).sort().reverse());
     if (p === "/api/admin/restore" && req.method === "POST") {
       const { file } = await readJson(req, 4096); if (!/^content-[\w-]+\.json$/.test(file || "")) throw httpError(400, "Invalid backup name");

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" style="{{THEME_STYLE}}" data-theme="{{THEME_ID}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website · {{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="theme-color" content="{{BG}}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/pages.css">
+  <script type="application/json" id="theme-data">{{THEME_DATA}}</script>
+  <script src="/js/theme-boot.js"></script>
+</head>
+<body class="tab-page is-intro" data-page="website">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="paper" aria-hidden="true"></div>
+  <div class="hud" aria-hidden="true"></div>
+  <header class="topnav">
+    <a class="brand" href="/" aria-label="Home"><span class="brand-o">S</span><span class="brand-w">Website</span></a>
+    <nav class="tabs" aria-label="Pages"><a href="/">Profile</a><a href="/website" aria-current="page">Website</a><a href="/contact">Get in touch</a></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Website</h1>
+    <section class="stage" id="stage">
+      <div class="rig" id="rig">
+        <div class="strap" aria-hidden="true"><i></i></div>
+        <div class="clasp" aria-hidden="true"><i></i></div>
+        <div class="swing" id="swing">
+          <a class="pass" id="pass" href="https://www.sajinshivdas.com" target="_blank" rel="noopener">
+            <span class="pass-hole" aria-hidden="true"></span>
+            <span class="pass-face">
+              <span class="pass-top"><span id="passLabel">Website pass</span><span id="passYear"></span></span>
+              <span class="pass-tile" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="6.5" ry="15"/><path d="M9 24h30M11.5 16h25M11.5 32h25"/></svg>
+              </span>
+              <span class="pass-word" id="passWord">sajinshivdas.com</span>
+              <span class="pass-sub" id="passSub"></span>
+              <span class="pass-foot"><span id="passFootL">Visit ↗</span><span id="passFootR"></span></span>
+            </span>
+            <span class="pass-sheen" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+      <p class="stage-hint"><i aria-hidden="true"></i><span id="passHint">Drag the pass · click to visit</span></p>
+    </section>
+  </main>
+  <div class="veil" id="veil" aria-hidden="true"><span class="veil-count" id="veilCount"></span><span class="veil-brand"><span class="brand-o">S</span><span class="brand-w">Website</span></span></div>
+  <script type="module" src="/js/pages.js"></script>
+</body>
+</html>

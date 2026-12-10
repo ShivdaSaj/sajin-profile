@@ -94,3 +94,8 @@ input[type=number] { font: inherit; font-size: 14.5px; padding: 10px 12px; borde
 .map-prev.pick { cursor: crosshair; }
 .map-pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 12px var(--accent); }
 .muted { color: var(--muted); font-size: 12.5px; }
+.letter-item { padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); display: grid; gap: 8px; }
+.letter-item.unread { border-color: var(--accent); }
+.letter-item .meta { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--muted); }
+.letter-item .body { margin: 0; white-space: pre-wrap; font-size: 14.5px; }
+.letter-item .sig-img { max-width: 260px; background: #f2f0ea; border-radius: 8px; padding: 4px; }

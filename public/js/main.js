@@ -40,7 +40,8 @@ const coarse = matchMedia("(pointer: coarse)").matches;
 
 function render(c) {
   const name = `${c.hero.firstName} ${c.hero.lastName}`.trim();
-  $("#barName").textContent = name; $("#barContact").textContent = c.contact.kicker;
+  $("#barName").textContent = name;
+  $("#tabProfile").textContent = c.nav.profile; $("#tabWebsite").textContent = c.nav.website; $("#tabContact").textContent = c.nav.contact;
   const works = c.works.items;
   const pad = (n) => String(n).padStart(2, "0");
   $("#main").replaceChildren(

@@ -297,5 +297,43 @@
   "portrait": {
     "enabled": false,
     "updatedAt": null
+  },
+  "nav": {
+    "profile": "Profile",
+    "website": "Website",
+    "contact": "Get in touch"
+  },
+  "websiteTab": {
+    "word": "sajinshivdas.com",
+    "url": "https://www.sajinshivdas.com",
+    "passLabel": "Website pass",
+    "year": "2026",
+    "subtitle": "Sajin Shivdas · Cybersecurity Expert",
+    "footLeft": "Visit ↗",
+    "footRight": "Abu Dhabi, UAE",
+    "hint": "Drag the pass · click to visit"
+  },
+  "contactTab": {
+    "greeting": "Dear Sajin,",
+    "name": "Sajin Shivdas",
+    "title": "Cybersecurity Expert · Digital Forensics",
+    "email": "info@sajinshivdas.com",
+    "location": "Abu Dhabi, UAE",
+    "reasons": [
+      "Security project",
+      "Forensics",
+      "Collaboration",
+      "Just a hello"
+    ],
+    "fromPlaceholder": "you@company.com",
+    "viaPlaceholder": "LinkedIn, GitHub, a friend…",
+    "messagePlaceholder": "What can I help with?",
+    "signoff": "Sincerely,",
+    "sendLabel": "Send it",
+    "note": "One reply, no mailing list",
+    "ticketTitle": "Sajin Shivdas :: Intake",
+    "ticketSub": "Desk · Abu Dhabi",
+    "replyDays": 2,
+    "thanks": "Letter received. I'll reply within two working days."
   }
 }
