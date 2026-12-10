@@ -119,8 +119,12 @@ a.work-link:hover .work-title { text-decoration: underline; text-underline-offse
 .cursor { position: fixed; left: 0; top: 0; z-index: 30; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--fg); mix-blend-mode: difference; pointer-events: none; transition: width .25s var(--ease), height .25s var(--ease), margin .25s var(--ease), opacity .3s; }
 .cursor.on-link { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
 :root[data-cursor="system"] .cursor { display: none; }
-:root[data-cursor="ring"] .cursor { width: 30px; height: 30px; margin: -15px 0 0 -15px; background: transparent; border: 1.5px solid var(--fg); mix-blend-mode: normal; opacity: .55; }
-:root[data-cursor="ring"] .cursor.on-link { width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 1; }
+:root[data-cursor="ring"] .cursor { width: 30px; height: 30px; margin: -15px 0 0 -15px; background: transparent; border: 1.5px solid var(--accent); mix-blend-mode: normal; opacity: .85;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent), inset 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: width .25s var(--ease), height .25s var(--ease), margin .25s var(--ease), opacity .3s, box-shadow .3s; }
+:root[data-cursor="ring"] .cursor.on-link { width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 1;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 85%, transparent), 0 0 30px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent); }
+:root[data-cursor="ring"] body.can-drag .cursor { border-color: var(--accent); }
 @media (hover: hover) and (pointer: fine) { :root[data-cursor="dot"] body, :root[data-cursor="dot"] a, :root[data-cursor="dot"] button { cursor: none; } }
 
 @media (max-width: 760px) {
@@ -242,3 +246,4 @@ body.can-drag.is-dragging .cursor { width: 34px; height: 34px; margin: -17px 0 0
 .letter-cta:hover i, .letter-cta:focus-visible i { transform: translateX(4px); }
 .s-contact.in .letter-cta { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .letter-cta { opacity: 1; transform: none; transition: none; } }
+:root[data-cursor="ring"] body.can-drag .cursor { border: 1.5px solid var(--accent); }
