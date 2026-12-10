@@ -224,8 +224,17 @@ body.can-drag.is-dragging .cursor { width: 34px; height: 34px; margin: -17px 0 0
 .bar { view-transition-name: topnav; }
 .bar .tabs { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); pointer-events: auto; display: flex; gap: 2px; padding: 3px; border-radius: 10px;
   background: color-mix(in srgb, var(--bg) 70%, var(--fg) 6%); border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); backdrop-filter: blur(10px); }
-.bar .tabs a { padding: 5px 11px; border-radius: 7px; font-size: 13px; color: color-mix(in srgb, var(--fg) 78%, transparent); transition: background-color .25s, color .25s; }
+.bar .tabs a { white-space: nowrap; padding: 5px 11px; border-radius: 7px; font-size: 13px; color: color-mix(in srgb, var(--fg) 78%, transparent); transition: background-color .25s, color .25s; }
 .bar .tabs a:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); }
 .bar .tabs a[aria-current="page"] { color: var(--fg); background: color-mix(in srgb, var(--fg) 13%, transparent); }
 @media (max-width: 760px) { .bar .tabs { top: 14px; } .bar .tabs a { padding: 5px 8px; font-size: 12px; } .bar-name { display: none; } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+/* home contact section: link to the letter page (Get in touch tab) */
+.letter-cta { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; font-size: 14px; letter-spacing: .01em;
+  border: 1px solid color-mix(in srgb, var(--fg) 28%, transparent); background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(6px);
+  opacity: 0; transform: translateY(10px); transition: opacity .8s var(--ease) .5s, transform .8s var(--ease) .5s, border-color .3s, background-color .3s; }
+.letter-cta i { font-style: normal; transition: transform .3s var(--ease); }
+.letter-cta:hover, .letter-cta:focus-visible { border-color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, var(--bg)); }
+.letter-cta:hover i, .letter-cta:focus-visible i { transform: translateX(4px); }
+.s-contact.in .letter-cta { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .letter-cta { opacity: 1; transform: none; transition: none; } }

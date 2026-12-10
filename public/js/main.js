@@ -80,6 +80,7 @@ function render(c) {
     h("section", { class: "s s-contact", "data-stage": "8", id: "contact" },
       h("div", { class: "contact" }, h("p", { class: "kicker scr" }, c.contact.kicker),
         h("a", { class: "email", id: "email", href: `mailto:${c.contact.email}` }, chars(c.contact.email, "echar")),
+        c.contact.letterCta ? h("a", { class: "letter-cta", href: "/contact" }, h("span", {}, c.contact.letterCta), h("i", { "aria-hidden": "true" }, "→")) : null,
         c.contact.links.length ? h("p", { class: "links" }, c.contact.note, " ", c.contact.links.map((l, i) => [i ? h("span", { class: "dot" }, "·") : null, h("a", { href: safeUrl(l.url), target: "_blank", rel: "noopener" }, l.label)])) : null),
       h("footer", { class: "foot" }, h("span", { class: "foot-left" }, h("span", { class: "mono", "data-tip": c.footer.tip, tabindex: "0" }, initials(name)), `${c.footer.text} — © ${new Date().getFullYear()}`),
         h("a", { class: "foot-right", href: "#top" }, "Back to top ↑"))));
