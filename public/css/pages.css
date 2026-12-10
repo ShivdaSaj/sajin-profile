@@ -24,9 +24,6 @@ a { color: inherit; text-decoration: none; }
 :root[data-kind="light"] .grain { opacity: .07; mix-blend-mode: multiply; }
 @keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, 3%); } 80% { transform: translate(3%, 1%); } 100% { transform: translate(-1%, -2%); } }
 
-/* status strip */
-.hud { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; gap: 18px; padding: 4px 22px; font: 10px/1.2 var(--mono); letter-spacing: .04em; color: var(--muted); pointer-events: none; view-transition-name: hud; }
-.hud b { font-weight: 400; color: var(--fg); padding: 1px 4px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
 
 /* top: brand pill on the left, tabs in the middle */
 .topnav { position: fixed; top: 20px; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 0 22px; pointer-events: none; view-transition-name: topnav; }
@@ -162,7 +159,6 @@ body.no-veil .veil { display: none; }
   .ticket { margin: 0 auto; width: min(300px, 100%); }
   .tabs a { padding: 5px 8px; font-size: 12px; }
   .brand-w { display: none; }
-  .hud span:nth-child(n+3) { display: none; }
   .row .k { width: 52px; }
   .stage-hint { font-size: 9.5px; letter-spacing: .06em; }
 }
@@ -231,8 +227,6 @@ kbd { font-family: var(--mono); font-size: 9.5px; padding: 1px 4px; border-radiu
 .cmd-item[aria-selected="true"] .roll svg + svg { translate: 0 0; color: var(--fg); }
 .toast { position: fixed; left: 50%; bottom: 26px; z-index: 46; translate: -50% 12px; padding: 7px 12px; border-radius: 8px; background: var(--fg); color: var(--bg); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: 0; transition: opacity .25s, translate .35s var(--ease); }
 .toast.show { opacity: 1; translate: -50% 0; }
-.hud .pulse { animation: hud-pulse 2.4s ease-in-out infinite; }
-@keyframes hud-pulse { 50% { opacity: .45; } }
 
 /* the pass: a heavier bevelled frame with corner rivets and a metal clip ring */
 .pass { padding: 15px; border-radius: 20px; background: linear-gradient(155deg, #3a3a3c 0%, #161617 38%, #0b0b0c 100%);
@@ -246,4 +240,4 @@ kbd { font-family: var(--mono); font-size: 9.5px; padding: 1px 4px; border-radiu
 :root[data-kind="light"] .tool, :root[data-kind="light"] .seg, :root[data-kind="light"] .tabs { background: color-mix(in srgb, var(--bg) 85%, #fff); }
 @media (max-width: 860px) { .tools { right: 12px; gap: 6px; } .cmdk { display: none; } .news { right: 12px; } }
 @media (max-width: 560px) { .topnav { justify-content: flex-start; padding-left: 58px; } }
-@media (prefers-reduced-motion: reduce) { .grain, .hud .pulse, .badge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .grain, .badge { animation: none; } }

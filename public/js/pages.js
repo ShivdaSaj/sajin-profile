@@ -23,16 +23,6 @@ function veil() {
   setTimeout(() => document.body.classList.remove("is-intro"), 2100);
 }
 
-// ---------- status strip: Gulf time, frame rate, availability ----------
-function hud() {
-  const el = $(".hud"); if (!el) return;
-  el.innerHTML = '<span>GST :: <b id="hT">--:--</b></span><span>FPS :: <b id="hF">--</b></span><span>LCP :: <b id="hL">--</b></span><span>Status :: <b class="pulse">Available</b></span><span>Reply :: <b>≤ 48h</b></span>';
-  try { new PerformanceObserver((l) => { const e = l.getEntries().pop(); if (e) setText("hL", `${(e.startTime / 1000).toFixed(2)}s`); }).observe({ type: "largest-contentful-paint", buffered: true }); } catch { /* not supported */ }
-  const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dubai" });
-  const tick = () => setText("hT", fmt.format(new Date())); tick(); setInterval(tick, 15000);
-  let frames = 0, t0 = performance.now(); const loop = (t) => { frames++; if (t - t0 > 1000) { setText("hF", Math.round((frames * 1000) / (t - t0))); frames = 0; t0 = t; } requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
-}
 
 // ---------- header tools: ⌘K command menu, What's new, light/dark toggle ----------
 const TH = window.__spTheme;
@@ -94,9 +84,8 @@ function headerTools(c) {
   }
   // ⌘K command menu
   if (U.commandMenu) {
-    const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    const kbtn = el("button", { type: "button", class: "cmdk", "aria-label": "Open command menu", title: `Command menu (${isMac ? "⌘" : "Ctrl"}+K)`, "aria-haspopup": "dialog", "aria-expanded": "false" }, isMac ? "⌘K" : "Ctrl K");
-    $(".tabs").append(kbtn);
+    // no visible button: the menu opens with Ctrl+K / ⌘K (kbtn is an off-page anchor for the popover logic)
+    const kbtn = el("button", { type: "button", hidden: true, "aria-hidden": "true", tabindex: "-1" });
     const items = [
       ...[["Profile", "/", c.nav.profile], ["Website", "/website", c.nav.website], ["Get in touch", "/contact", c.nav.contact]].map(([, href, label]) => ({ group: "Pages", label, hint: href, run: () => (location.href = href) })),
       ...c.works.items.filter((w) => w.url).map((w) => ({ group: "Projects", label: w.title, hint: w.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), run: () => window.open(w.url, "_blank", "noopener") })),
@@ -262,7 +251,7 @@ function contactPage(c) {
 }
 
 async function boot() {
-  veil(); hud();
+  veil();
   let c = null; try { c = await (await fetch("/api/content", { cache: "no-cache" })).json(); } catch { /* keep the built-in text */ }
   if (!c) return;
   navLabels(c); headerTools(c);
