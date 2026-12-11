@@ -1,4 +1,4 @@
-/* The two tab pages (Website, Get in touch): grid-paper desk, status strip, tab pill, intro veil,
+/* The two tab pages (Website, Get in touch): same background as the home page, tab pill, header tools,
    a hanging lanyard pass and a letter with an intake ticket. Colours follow the site theme. */
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("/fonts/inter.woff2") format("woff2"); }
 @view-transition { navigation: auto; }
@@ -15,15 +15,8 @@ a { color: inherit; text-decoration: none; }
 .mono { font-family: var(--mono); }
 :focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
 
-/* desk: textured paper (fine dot lattice + soft fibre noise) with a vignette, and a moving film grain on top */
+/* panel texture for the popover sheets */
 :root { --tex: url("/img/tex/paper.png"); --dots: radial-gradient(circle, color-mix(in srgb, var(--fg) 7%, transparent) 0.9px, transparent 1.2px) 0 0 / 8px 8px; }
-.paper { position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, color-mix(in srgb, #000 38%, transparent)), var(--tex), var(--dots), var(--bg); }
-:root[data-kind="light"] .paper { background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(0, 0, 0, .07)), var(--tex), radial-gradient(circle, rgba(0,0,0,.07) 0.9px, transparent 1.2px) 0 0 / 8px 8px, var(--bg); }
-.grain { position: fixed; inset: -8%; z-index: 40; pointer-events: none; opacity: .055; will-change: transform; background: url("/img/tex/grain.png"); animation: grain 1s steps(6) infinite; }
-:root[data-kind="light"] .grain { opacity: .07; mix-blend-mode: multiply; }
-@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, 3%); } 80% { transform: translate(3%, 1%); } 100% { transform: translate(-1%, -2%); } }
-
 
 /* top: brand pill on the left, tabs in the middle */
 .topnav { position: fixed; top: 20px; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 0 22px; pointer-events: none; view-transition-name: topnav; }
@@ -36,14 +29,6 @@ a { color: inherit; text-decoration: none; }
 .tabs a:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); }
 .tabs a[aria-current="page"] { color: var(--fg); background: color-mix(in srgb, var(--fg) 13%, transparent); }
 
-/* intro veil: digits roll, then the veil lifts */
-.veil { position: fixed; inset: 0; z-index: 50; background: var(--bg); pointer-events: none; transition: clip-path .9s cubic-bezier(.76, 0, .24, 1); clip-path: inset(0 0 0 0); }
-.veil-count { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex; height: 1em; overflow: hidden; font-size: clamp(54px, 7vw, 96px); font-weight: 600; letter-spacing: -0.04em; line-height: 1; color: var(--fg); }
-.veil-count .col { display: flex; flex-direction: column; transition: transform 1.05s cubic-bezier(.65, 0, .35, 1); }
-.veil-count .col span { height: 1em; }
-.veil-brand { position: absolute; left: 22px; bottom: 22px; display: inline-flex; align-items: center; color: var(--fg); font-weight: 500; }
-body.is-ready .veil { clip-path: inset(0 0 100% 0); }
-body.no-veil .veil { display: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .5s; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
 
 /* ---------------- Website: the hanging pass ---------------- */
@@ -164,7 +149,7 @@ body.no-veil .veil { display: none; }
 }
 @media (max-width: 420px) { .brand { left: 12px; } .topnav { padding-left: 40px; } }
 @media (prefers-reduced-motion: reduce) {
-  .veil { display: none; } .is-ready .letter, .is-ready .ticket { animation: none; } .stage-hint i::after { animation: none; }
+  .is-ready .letter, .is-ready .ticket { animation: none; } .stage-hint i::after { animation: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 
@@ -240,10 +225,24 @@ kbd { font-family: var(--mono); font-size: 9.5px; padding: 1px 4px; border-radiu
 :root[data-kind="light"] .tool, :root[data-kind="light"] .seg, :root[data-kind="light"] .tabs { background: color-mix(in srgb, var(--bg) 85%, #fff); }
 @media (max-width: 860px) { .tools { right: 12px; gap: 6px; } .cmdk { display: none; } .news { right: 12px; } }
 @media (max-width: 560px) { .topnav { justify-content: flex-start; padding-left: 58px; } }
-@media (prefers-reduced-motion: reduce) { .grain, .badge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .badge { animation: none; } }
 
 /* 3D badge canvas (the flat pass is hidden when it runs) */
 .badge3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .stage.is-3d .rig { display: none; }
 .pass-tile.photo { width: 78%; aspect-ratio: 1.28; border-radius: 12px; overflow: hidden; padding: 0; background: #111; box-shadow: 0 10px 18px -8px rgba(0,0,0,.55), 0 0 0 3px #d9d6cf; }
 .pass-tile.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* background: the same as the home page, the theme colour, with the drifting colour mist in gaseous and galaxy modes */
+.mist { position: fixed; inset: -20%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s var(--ease); filter: blur(60px); }
+.mist i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; opacity: .16; animation: drift 38s ease-in-out infinite alternate; }
+.mist i:nth-child(1) { left: 5%; top: 10%; background: radial-gradient(circle, var(--particle), transparent 65%); }
+.mist i:nth-child(2) { right: 0; top: 35%; background: radial-gradient(circle, var(--particle2), transparent 65%); animation-duration: 46s; animation-delay: -12s; }
+.mist i:nth-child(3) { left: 30%; bottom: -5%; background: radial-gradient(circle, var(--accent), transparent 65%); animation-duration: 54s; animation-delay: -30s; opacity: .1; }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8vw, -6vh) scale(1.15); } 100% { transform: translate(-6vw, 5vh) scale(.92); } }
+:root[data-mode="gaseous"] .mist { opacity: 1; }
+:root[data-kind="light"] .mist i { opacity: .22; }
+:root[data-mode="galaxy"] .mist { opacity: 1; filter: blur(70px) saturate(1.4); }
+:root[data-mode="galaxy"] .mist i { opacity: .26; }
+:root[data-mode="galaxy"] .mist i:nth-child(3) { background: radial-gradient(circle, var(--particle3), transparent 65%); opacity: .2; }
+@media (prefers-reduced-motion: reduce) { .mist i { animation: none; } }

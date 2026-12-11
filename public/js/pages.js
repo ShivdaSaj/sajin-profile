@@ -1,4 +1,4 @@
-// The two tab pages. Shared: intro veil with rolling digits, status strip, tab labels from /api/content.
+// The two tab pages. Shared: tab labels and header tools from /api/content.
 // Website: a lanyard pass that drops in, hangs from a strap and swings with simple pendulum physics; drag it,
 // let go and it swings back; a click (not a drag) opens the website. Get in touch: a letter with a single-choice
 // "RE" line, a signature pad and an intake ticket that updates as the letter is written, then is stamped on send.
@@ -10,18 +10,6 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const day = (d) => `${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 const setText = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.textContent = v; };
 
-// ---------- intro veil: digits roll to today's date, then the veil lifts ----------
-function veil() {
-  const box = $("#veilCount"), target = pad(new Date().getDate());
-  if (reduced || !box) { document.body.classList.add("is-ready", "no-veil"); return; }
-  const cols = [...target].map((d, i) => { const col = document.createElement("span"); col.className = "col";
-    const seq = [...Array(10 + i * 4)].map((_, k) => (k + 3 * i) % 10).concat(+d); col.append(...seq.map((x) => Object.assign(document.createElement("span"), { textContent: x })));
-    col.dataset.n = seq.length - 1; return col; });
-  box.replaceChildren(...cols);
-  requestAnimationFrame(() => requestAnimationFrame(() => cols.forEach((c) => (c.style.transform = `translateY(-${c.dataset.n}em)`))));
-  setTimeout(() => document.body.classList.add("is-ready"), 1150);
-  setTimeout(() => document.body.classList.remove("is-intro"), 2100);
-}
 
 
 // ---------- header tools: ⌘K command menu, What's new, light/dark toggle ----------
@@ -268,7 +256,6 @@ function contactPage(c) {
 }
 
 async function boot() {
-  veil();
   let c = null; try { c = await (await fetch("/api/content", { cache: "no-cache" })).json(); } catch { /* keep the built-in text */ }
   if (!c) return;
   navLabels(c); headerTools(c);
